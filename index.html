@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BEYKOZ_COMMAND_V31_FINAL</title>
+    <style>
+        body { background: #000; color: #f00; font-family: 'Courier New', monospace; margin: 0; padding: 0; overflow-x: hidden; }
+        
+        /* HEADER & MENU */
+        #header { position: fixed; top: 0; width: 100%; background: #111; border-bottom: 2px solid #f00; height: 55px; z-index: 10005; display: flex; align-items: center; justify-content: space-between; padding: 0 15px; box-sizing: border-box; box-shadow: 0 0 15px #f00; }
+        .m-btn { font-size: 30px; cursor: pointer; color: #f00; }
+        
+        /* MERNIS SLIDE MENU */
+        #side-nav { position: fixed; top: 0; right: -280px; width: 280px; height: 100%; background: #050505; border-left: 2px solid #f00; z-index: 10010; transition: 0.5s; padding: 60px 20px; box-sizing: border-box; }
+        .nav-item { padding: 15px; border-bottom: 1px solid #222; color: #f00; cursor: pointer; font-size: 12px; font-weight: bold; letter-spacing: 1px; }
+        .nav-item:hover { background: #f00; color: #000; }
+
+        /* MAIN CONTENT */
+        #content { padding: 75px 15px 30px; }
+        .illegal-box { border: 1px solid #333; background: rgba(0,0,0,0.9); margin-bottom: 20px; padding: 15px; border-left: 4px solid #f00; }
+        h2 { font-size: 11px; color: #f00; text-transform: uppercase; margin: 0 0 10px; border-bottom: 1px solid #222; padding-bottom: 5px; }
+
+        /* TARGET DETECTION */
+        #target { background: rgba(255,0,0,0.1); border: 1px solid #f00; padding: 12px; font-size: 11px; color: #fff; text-align: center; margin-bottom: 15px; }
+        .blink { animation: b 0.6s infinite; }
+
+        /* BEYKOZ LIVE CAMERA */
+        .cam-frame { width: 100%; height: 220px; background: #000; border: 1px solid #f00; position: relative; overflow: hidden; }
+        .scan-line { position: absolute; top: 0; width: 100%; height: 3px; background: rgba(255,0,0,0.6); box-shadow: 0 0 10px #f00; animation: s 3.5s infinite linear; }
+        .cam-label { position: absolute; top: 8px; left: 8px; font-size: 10px; color: #f00; font-weight: bold; text-shadow: 0 0 5px #000; }
+        .cam-stream { width: 100%; height: 100%; object-fit: cover; opacity: 0.4; filter: grayscale(100%) contrast(150%) brightness(80%); }
+
+        /* SEARCH ENGINE */
+        .input-f { background: #000; border: 1px solid #f00; color: #f00; padding: 15px; width: 100%; box-sizing: border-box; font-size: 15px; margin-bottom: 10px; }
+        .btn-exec { background: #f00; color: #fff; border: none; padding: 15px; width: 100%; font-weight: bold; cursor: pointer; }
+
+        /* CONSOLE */
+        #console { height: 90px; background: #050505; border: 1px solid #111; padding: 10px; font-size: 9px; color: #0c0; overflow: hidden; }
+
+        @keyframes s { 0% { top: 0; } 100% { top: 100%; } }
+        @keyframes b { 50% { opacity: 0; } }
+    </style>
+</head>
+<body onclick="playOps()">
+
+<audio id="radio-noise" loop><source src="https://www.soundjay.com/mechanical/sounds/clanking-01.mp3" type="audio/mpeg"></audio>
+<audio id="salih-voice" loop><source src="https://files.catbox.moe/k3i74z.mp3" type="audio/mpeg"></audio>
+
+<div id="header">
+    <div style="font-size: 11px; font-weight: bold; color: #f00;">BEYKOZ_BARON_UNIT</div>
+    <div class="m-btn" onclick="openNav()">☰</div>
+</div>
+
+<div id="side-nav">
+    <div class="nav-item" onclick="openNav()">[X] KAPAT</div>
+    <div class="nav-item" onclick="sel('TC SORGULAMA')">MERNIS TC SORGULAMA</div>
+    <div class="nav-item" onclick="sel('ADRES TESPITI')">ADRES TESPITI</div>
+    <div class="nav-item" onclick="sel('SINYAL TAKIBI')">GSM SINYAL TAKIBI</div>
+    <div class="nav-item" onclick="sel('PLAKA / VIP')">VIP PLAKA SORGULA</div>
+    <div class="nav-item" onclick="sel('ARSIV SIZDIRMA')">ADLIYE ARSIVI</div>
+</div>
+
+<div id="content">
+
+    <div id="target">
+        <div class="blink">!!! HEDEF TESPIT EDILDI !!!</div>
+        IP: <span id="u-ip">...</span> | KONUM: BEYKOZ / IST<br>
+        STATUS: <span style="color: #f00;">TELSİZ TAKİBİNDE</span>
+    </div>
+
+    <div class="illegal-box">
+        <h2>● LIVE_CAM: BEYKOZ_SOKAK_04</h2>
+        <div class="cam-frame">
+            <div class="cam-label">BEYKOZ / MERKEZ [AKTIF KAYIT]</div>
+            <div class="scan-line"></div>
+            <img class="cam-stream" src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3h6NmFmZzR6NHR6NmFmZzR6NHR6NmFmZzR6NHR6NmFmZzR6JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZ25fbmFtZSZjdD1n/Lndtxw3qLdv9ZYcGW7/giphy.gif">
+        </div>
+    </div>
+
+    <div class="illegal-box">
+        <h2 id="mod-title">● MERNIS TC SORGULAMA</h2>
+        <input type="text" id="in" class="input-f" placeholder="VERI GIRISI YAPIN...">
+        <button class="btn-exec" onclick="runQuery()">VERI TABANINA SIZ</button>
+        <div id="res" style="margin-top:12px; font-size:11px; color:#0f0;"></div>
+    </div>
+
+    <div class="illegal-box">
+        <h2>● TELSİZ LOGLARI (SİNYAL AKIŞI)</h2>
+        <div id="console"></div>
+    </div>
+
+</div>
+
+<script>
+    let p = false;
+    function playOps() { if(!p) { document.getElementById('radio-noise').play(); p=true; } }
+
+    function openNav() {
+        const n = document.getElementById('side-nav');
+        n.style.right = n.style.right === '0px' ? '-280px' : '0px';
+    }
+
+    function sel(t) {
+        document.getElementById('mod-title').innerText = "● " + t;
+        openNav();
+    }
+
+    fetch('https://api.ipify.org?format=json')
+        .then(r => r.json()).then(d => document.getElementById('u-ip').innerText = d.ip);
+
+    function runQuery() {
+        const i = document.getElementById('in').value;
+        const r = document.getElementById('res');
+        if(!i) return;
+
+        r.innerHTML = "<span class='blink'>Telsiz kanalı açılıyor... Beykoz datasına sızılıyor...</span>";
+        addL("Query: " + i + " scanning...");
+
+        setTimeout(() => {
+            document.getElementById('salih-voice').play();
+            let tc = Math.floor(10000000000 + Math.random() * 90000000000);
+            r.innerHTML = `
+                <div style="border:1px dashed #f00; padding:10px; background:rgba(255,0,0,0.1);">
+                    <span style="color:#fff">SIZINTI BASARILI:</span><br>
+                    > TC: ${tc}<br>
+                    > LOKASYON: BEYKOZ / ISTANBUL<br>
+                    > DURUM: <span style="color:red">SABIKALI KAYIT</span>
+                </div>
+            `;
+            addL("Packet captured: " + tc);
+        }, 3000);
+    }
+
+    function addL(m) {
+        const c = document.getElementById('console');
+        c.innerHTML = ">> " + m + "<br>" + c.innerHTML;
+    }
+
+    setInterval(() => {
+        const l = ["Radio signal lost...", "Tracing 34 VIP...", "Beykoz_Central_Auth OK", "Encryption bypass...", "Target locked"];
+        addL(l[Math.floor(Math.random()*l.length)]);
+    }, 2800);
+</script>
+</body>
+</html>
